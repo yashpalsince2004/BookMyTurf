@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:bookmyturf/widgets/floating_nav_bar.dart';
+import 'package:bookmyturf/widgets/liquid_nav_bar.dart';
+import 'package:bookmyturf/widgets/liquid_nav_item.dart';
 import 'package:bookmyturf/screens/home/home_screen.dart';
 import 'package:bookmyturf/screens/booking/booking_history_screen.dart';
 import 'Profile/profile_screen.dart';
@@ -30,15 +31,21 @@ class _MainWrapperState extends State<MainWrapper> {
       body: Stack(
         children: [
           // Shows only 1 child at a time (keeps state alive)
-          IndexedStack(
-            index: _currentIndex,
-            children: _pages,
-          ),
+          IndexedStack(index: _currentIndex, children: _pages),
 
           // Floating nav bar always on top
-          FloatingNavBar(
+          LiquidNavBar(
+            items: const [
+              LiquidNavItem(icon: Icons.home_rounded, label: 'Home'),
+              LiquidNavItem(
+                icon: Icons.calendar_month_rounded,
+                label: 'Bookings',
+              ),
+              LiquidNavItem(icon: Icons.favorite_rounded, label: 'Saved'),
+              LiquidNavItem(icon: Icons.person_rounded, label: 'Profile'),
+            ],
             selectedIndex: _currentIndex,
-            onItemSelected: (index) {
+            onChanged: (index) {
               setState(() => _currentIndex = index);
             },
           ),

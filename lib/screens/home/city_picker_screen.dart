@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 
-
 class CityPickerScreen extends StatefulWidget {
   const CityPickerScreen({super.key});
 
@@ -12,18 +11,13 @@ class CityPickerScreen extends StatefulWidget {
 
 class _CityPickerScreenState extends State<CityPickerScreen> {
   final List<String> popularCities = [
-    "Mumbai",
-    "Delhi NCR",
-    "Bengaluru",
-    "Hyderabad",
-    "Chandigarh",
-    "Ahmedabad",
-    "Pune",
-    "Chennai",
-    "Kolkata",
-    "Kochi",
+    "Kalyan",
+    "Vithalwadi",
+    "Ulhasnagar",
+    "Ambernath",
+    "Badlapur",
   ];
-
+  
   bool isDetecting = false;
   String? detectedCity;
 
@@ -76,13 +70,14 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
         position.longitude,
       );
 
-      detectedCity = placemarks.first.locality ?? placemarks.first.administrativeArea;
+      detectedCity =
+          placemarks.first.locality ?? placemarks.first.administrativeArea;
 
       Navigator.pop(context, detectedCity);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error detecting location: $e")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error detecting location: $e")));
     }
 
     setState(() => isDetecting = false);
@@ -97,7 +92,11 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
         elevation: 0,
         title: const Text(
           "Select City",
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.black),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+            color: Colors.black,
+          ),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.black),
@@ -135,13 +134,13 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
                 children: [
                   isDetecting
                       ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 3,
-                      color: Colors.red,
-                    ),
-                  )
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 3,
+                            color: Colors.red,
+                          ),
+                        )
                       : const Icon(Icons.my_location, color: Colors.red),
                   const SizedBox(width: 6),
                   Text(
@@ -183,12 +182,19 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.location_city, size: 40, color: Colors.black87),
+                        Icon(
+                          Icons.location_city,
+                          size: 40,
+                          color: Colors.black87,
+                        ),
                         const SizedBox(height: 6),
                         Text(
                           city,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ],
                     ),

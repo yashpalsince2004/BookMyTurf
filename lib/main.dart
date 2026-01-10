@@ -5,9 +5,13 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:lottie/lottie.dart';
+import 'package:provider/provider.dart';
 
 // GENERATED FILE
 import 'firebase_options.dart';
+
+// Providers
+import 'providers/theme_provider.dart';
 
 // Your Screens
 import 'screens/auth/login_screen.dart';
@@ -17,9 +21,7 @@ import 'screens/auth/otp_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
@@ -27,7 +29,12 @@ void main() async {
   ]);
 
   print("🔥 Firebase Initialized Successfully!");
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => ThemeProvider(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -35,25 +42,30 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Book My Turf',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        scaffoldBackgroundColor: Colors.black,
-      ),
-      routes: {
-        '/login': (_) => const LoginScreen(),
-        '/phoneLogin': (_) => const PhoneLoginScreen(),
-        "/bookingHistory": (context) => const BookingHistoryScreen(),
-        '/home': (_) => MainWrapper(),
-        '/otp': (context) {
-          final verificationId =
-          ModalRoute.of(context)!.settings.arguments as String;
-          return OtpScreen(verificationId: verificationId);
-        },
+    return Consumer<ThemeProvider>(
+      builder: (context, themeProvider, child) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'Book My Turf',
+          theme: themeProvider.lightTheme,
+          darkTheme: themeProvider.darkTheme,
+          themeMode: themeProvider.isDarkMode
+              ? ThemeMode.dark
+              : ThemeMode.light,
+          routes: {
+            '/login': (_) => const LoginScreen(),
+            '/phoneLogin': (_) => const PhoneLoginScreen(),
+            "/bookingHistory": (context) => const BookingHistoryScreen(),
+            '/home': (_) => MainWrapper(),
+            '/otp': (context) {
+              final verificationId =
+                  ModalRoute.of(context)!.settings.arguments as String;
+              return OtpScreen(verificationId: verificationId);
+            },
+          },
+          home: const AuthGate(),
+        );
       },
-      home: const AuthGate(),
     );
   }
 }
@@ -76,7 +88,6 @@ class _AuthGateState extends State<AuthGate> {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
-
         // 1. Initial Loading (Wait for Auth Check)
         if (snapshot.connectionState == ConnectionState.waiting) {
           // Just show a black screen while checking auth (very fast)
@@ -94,15 +105,14 @@ class _AuthGateState extends State<AuthGate> {
             child: _animationFinished
                 ? MainWrapper()
                 : SessionRestorationLoading(
-              onComplete: () {
-                setState(() {
-                  _animationFinished = true;
-                });
-              },
-            ),
+                    onComplete: () {
+                      setState(() {
+                        _animationFinished = true;
+                      });
+                    },
+                  ),
           );
         }
-
         // 3. User is NOT Logged In
         else {
           _animationFinished = false;

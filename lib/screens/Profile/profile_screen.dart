@@ -1,9 +1,11 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
 
 // Check these imports match your project structure
 import 'package:bookmyturf/screens/booking/booking_history_screen.dart';
+import 'package:bookmyturf/providers/theme_provider.dart';
 import '../like_screen.dart';
 import 'account_settings_screen.dart';
 
@@ -20,10 +22,7 @@ class ProfileScreen extends StatelessWidget {
         children: [
           // 1. Fixed Background Image (Optimized: Doesn't scroll with content)
           Positioned.fill(
-            child: Image.asset(
-              "assets/images/turf_bg.png",
-              fit: BoxFit.cover,
-            ),
+            child: Image.asset("assets/images/turf_bg.png", fit: BoxFit.cover),
           ),
 
           // 2. Dark Overlay
@@ -61,25 +60,33 @@ class ProfileScreen extends StatelessWidget {
         ProfileMenuTile(
           icon: Icons.person,
           title: "Account Settings",
-          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AccountSettingsScreen())),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const AccountSettingsScreen()),
+          ),
         ),
-        const ProfileMenuTile(
-          icon: Icons.payment,
-          title: "Payment Methods",
-        ),
+        const ProfileMenuTile(icon: Icons.payment, title: "Payment Methods"),
         ProfileMenuTile(
           icon: Icons.calendar_month,
           title: "My Bookings",
-          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BookingHistoryScreen())),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const BookingHistoryScreen()),
+          ),
         ),
         ProfileMenuTile(
           icon: Icons.favorite,
           title: "Saved Turfs",
-          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LikeScreen())),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const LikeScreen()),
+          ),
         ),
-        const ProfileMenuTile(icon: Icons.notifications, title: "Notifications"),
-        const ProfileMenuTile(icon: Icons.support_agent, title: "Help & Support"),
-        const ProfileMenuTile(icon: Icons.info_outline, title: "About App"),
+        const DarkModeToggleTile(),
+        const ProfileMenuTile(
+          icon: Icons.support_agent,
+          title: "Help & Support",
+        ),
       ],
     );
   }
@@ -104,7 +111,8 @@ class BouncyButton extends StatefulWidget {
   State<BouncyButton> createState() => _BouncyButtonState();
 }
 
-class _BouncyButtonState extends State<BouncyButton> with SingleTickerProviderStateMixin {
+class _BouncyButtonState extends State<BouncyButton>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
 
@@ -115,9 +123,10 @@ class _BouncyButtonState extends State<BouncyButton> with SingleTickerProviderSt
       vsync: this,
       duration: const Duration(milliseconds: 100),
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: widget.scaleFactor).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: widget.scaleFactor,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -150,10 +159,7 @@ class _BouncyButtonState extends State<BouncyButton> with SingleTickerProviderSt
       onTapDown: _onTapDown,
       onTapUp: _onTapUp,
       onTapCancel: _onTapCancel,
-      child: ScaleTransition(
-        scale: _scaleAnimation,
-        child: widget.child,
-      ),
+      child: ScaleTransition(scale: _scaleAnimation, child: widget.child),
     );
   }
 }
@@ -188,7 +194,8 @@ class _ProfileHeader extends StatelessWidget {
                   backgroundColor: Colors.greenAccent.withOpacity(0.3),
                   backgroundImage: user?.photoURL != null
                       ? NetworkImage(user!.photoURL!)
-                      : const AssetImage("assets/images/default_user.png") as ImageProvider,
+                      : const AssetImage("assets/images/default_user.png")
+                            as ImageProvider,
                 ),
                 const SizedBox(height: 14),
                 Text(
@@ -202,7 +209,10 @@ class _ProfileHeader extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   user?.email ?? user?.phoneNumber ?? "No email/phone linked",
-                  style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 14),
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.7),
+                    fontSize: 14,
+                  ),
                 ),
                 const SizedBox(height: 16),
 
@@ -212,17 +222,23 @@ class _ProfileHeader extends StatelessWidget {
                     // Navigate to Edit Profile
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.greenAccent,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Text(
                       "Edit Profile",
-                      style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      ),
                     ),
                   ),
-                )
+                ),
               ],
             ),
           ),
@@ -243,7 +259,11 @@ class _StatsRow extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           StatCard(title: "Bookings", value: "24", icon: Icons.calendar_month),
-          StatCard(title: "Wallet", value: "₹850", icon: Icons.account_balance_wallet),
+          StatCard(
+            title: "Wallet",
+            value: "₹850",
+            icon: Icons.account_balance_wallet,
+          ),
           StatCard(title: "Saved", value: "12", icon: Icons.favorite),
         ],
       ),
@@ -297,7 +317,10 @@ class StatCard extends StatelessWidget {
                 ),
                 Text(
                   title,
-                  style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 12),
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.8),
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
@@ -343,7 +366,11 @@ class ProfileMenuTile extends StatelessWidget {
                       style: const TextStyle(color: Colors.white, fontSize: 15),
                     ),
                   ),
-                  const Icon(Icons.arrow_forward_ios, color: Colors.white54, size: 16),
+                  const Icon(
+                    Icons.arrow_forward_ios,
+                    color: Colors.white54,
+                    size: 16,
+                  ),
                 ],
               ),
             ),
@@ -385,6 +412,92 @@ class _LogoutButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+// Dark Mode Toggle Tile with custom switch
+class DarkModeToggleTile extends StatelessWidget {
+  const DarkModeToggleTile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<ThemeProvider>(
+      builder: (context, themeProvider, child) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 6),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                color: Colors.white.withOpacity(0.10),
+                child: Row(
+                  children: [
+                    Icon(
+                      themeProvider.isDarkMode
+                          ? Icons.dark_mode
+                          : Icons.light_mode,
+                      color: Colors.greenAccent,
+                    ),
+                    const SizedBox(width: 16),
+                    const Expanded(
+                      child: Text(
+                        "Dark Mode",
+                        style: TextStyle(color: Colors.white, fontSize: 15),
+                      ),
+                    ),
+                    // Custom Animated Toggle Switch
+                    GestureDetector(
+                      onTap: () => themeProvider.toggleTheme(),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        width: 50,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(15),
+                          color: themeProvider.isDarkMode
+                              ? Colors.greenAccent
+                              : Colors.white.withOpacity(0.3),
+                        ),
+                        child: AnimatedAlign(
+                          duration: const Duration(milliseconds: 300),
+                          alignment: themeProvider.isDarkMode
+                              ? Alignment.centerRight
+                              : Alignment.centerLeft,
+                          curve: Curves.easeInOut,
+                          child: Container(
+                            width: 22,
+                            height: 22,
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: themeProvider.isDarkMode
+                                  ? Colors.black
+                                  : Colors.white,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
