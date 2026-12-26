@@ -79,13 +79,13 @@ class _LiquidNavBarState extends State<LiquidNavBar>
       width: width,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(40),
-        color: const Color(0xFF1A2B24).withOpacity(0.55),
-        border: Border.all(color: Colors.white.withOpacity(0.15)),
+        color: const Color(0xFF1C1B1B),
+        border: Border.all(color: Colors.white.withOpacity(0.10)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.6),
-            blurRadius: 32,
-            offset: const Offset(0, 18),
+            color: Colors.black.withOpacity(0.4),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
@@ -100,46 +100,16 @@ class _LiquidNavBarState extends State<LiquidNavBar>
   }) {
     return Positioned(
       left: x,
-      top: 10, // Vertically centered roughly (72 - 52) / 2 = 10
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(32),
-        child: BackdropFilter(
-          filter: ImageFilter.compose(
-            outer: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-            inner: ColorFilter.matrix(<double>[
-              1.15,
-              0,
-              0,
-              0,
-              0,
-              0,
-              1.15,
-              0,
-              0,
-              0,
-              0,
-              0,
-              1.15,
-              0,
-              0,
-              0,
-              0,
-              0,
-              1,
-              0,
-            ]),
-          ),
-          child: Container(
-            height: 52,
-            width: lensWidth,
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.08), // Very subtle tint
-              borderRadius: BorderRadius.circular(32),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.2),
-                width: 0.5,
-              ),
-            ),
+      top: 10,
+      child: Container(
+        height: 52,
+        width: lensWidth,
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(32),
+          border: Border.all(
+            color: Colors.white.withOpacity(0.15),
+            width: 1.0,
           ),
         ),
       ),

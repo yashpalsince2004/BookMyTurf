@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:bookmyturf/utils/location_helper.dart';
 
 class CityPickerScreen extends StatefulWidget {
   const CityPickerScreen({super.key});
@@ -17,7 +18,7 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
     "Ambernath",
     "Badlapur",
   ];
-  
+
   bool isDetecting = false;
   String? detectedCity;
 
@@ -70,8 +71,8 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
         position.longitude,
       );
 
-      detectedCity =
-          placemarks.first.locality ?? placemarks.first.administrativeArea;
+      final rawCity = placemarks.first.locality ?? placemarks.first.administrativeArea;
+      detectedCity = cleanCityName(rawCity);
 
       Navigator.pop(context, detectedCity);
     } catch (e) {
@@ -86,20 +87,20 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Colors.black,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.black,
         elevation: 0,
         title: const Text(
           "Select City",
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 18,
-            color: Colors.black,
+            color: Colors.white,
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -112,13 +113,16 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
             // Search Bar
             Container(
               decoration: BoxDecoration(
-                color: Colors.grey.shade100,
+                color: Colors.grey.shade900,
                 borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.grey.shade800),
               ),
               child: const TextField(
+                style: TextStyle(color: Colors.white),
                 decoration: InputDecoration(
                   hintText: "Search for your city",
-                  prefixIcon: Icon(Icons.search),
+                  hintStyle: TextStyle(color: Colors.grey),
+                  prefixIcon: Icon(Icons.search, color: Colors.grey),
                   border: InputBorder.none,
                   contentPadding: EdgeInsets.symmetric(vertical: 14),
                 ),
@@ -159,7 +163,10 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
 
             const Text(
               "POPULAR CITIES",
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
             ),
 
             const SizedBox(height: 14),
@@ -179,24 +186,39 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
 
                   return GestureDetector(
                     onTap: () => Navigator.pop(context, city),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.location_city,
-                          size: 40,
-                          color: Colors.black87,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade900,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Colors.grey.shade800,
+                          width: 1,
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          city,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.location_city_rounded ,
+                            size: 40,
+                            color: Colors.white,
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 8),
+                          Flexible(
+                            child: Text(
+                              city,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 },

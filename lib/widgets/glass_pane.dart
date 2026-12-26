@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
-import 'dart:ui'; // Required for ImageFilter
 
-// ---------------------------------------------------------------------
-// REUSABLE "LIQUID GLASS" WIDGET (OPTIMIZED)
-// ---------------------------------------------------------------------
 class GlassPane extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -13,8 +9,8 @@ class GlassPane extends StatelessWidget {
   final VoidCallback? onTap;
   final Color? color;
   final Color? borderColor;
-  // Toggle blur for performance
   final bool useBlur;
+  final bool forceLiquidGlass;
 
   const GlassPane({
     super.key,
@@ -26,20 +22,23 @@ class GlassPane extends StatelessWidget {
     this.onTap,
     this.color,
     this.borderColor,
-    this.useBlur = true, // Default to true, set false for scrollable lists
+    this.useBlur = true,
+    this.forceLiquidGlass = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    // 1. Base Container configuration
-    Widget content = Container(
+    // Plain flat card style - minimal and high performance
+    final effectiveColor = color ?? const Color(0xFF1E1E1E);
+    
+    return Container(
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: color ?? Colors.white.withOpacity(0.12), // Default frosted color
+        color: effectiveColor,
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
-          color: borderColor ?? Colors.white.withOpacity(0.2),
+          color: borderColor ?? Colors.white.withOpacity(0.08),
           width: 1.0,
         ),
       ),
@@ -53,20 +52,6 @@ class GlassPane extends StatelessWidget {
             child: child,
           ),
         ),
-      ),
-    );
-
-    // 2. Performance Check: If useBlur is false, return just the container
-    if (!useBlur) {
-      return content;
-    }
-
-    // 3. If useBlur is true, wrap in BackdropFilter (Heavy)
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: content,
       ),
     );
   }

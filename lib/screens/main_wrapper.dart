@@ -30,8 +30,21 @@ class _MainWrapperState extends State<MainWrapper> {
       extendBody: true,
       body: Stack(
         children: [
-          // Shows only 1 child at a time (keeps state alive)
-          IndexedStack(index: _currentIndex, children: _pages),
+          // Sliding pages keeping state alive and transitioning left/right
+          Stack(
+            children: List.generate(_pages.length, (index) {
+              final double offset = (index - _currentIndex).toDouble();
+              return IgnorePointer(
+                ignoring: index != _currentIndex,
+                child: AnimatedSlide(
+                  offset: Offset(offset, 0),
+                  duration: const Duration(milliseconds: 350),
+                  curve: Curves.easeOutCubic,
+                  child: _pages[index],
+                ),
+              );
+            }),
+          ),
 
           // Floating nav bar always on top
           LiquidNavBar(
@@ -48,6 +61,7 @@ class _MainWrapperState extends State<MainWrapper> {
             onChanged: (index) {
               setState(() => _currentIndex = index);
             },
+            accent: const Color(0xFFCCFF00),
           ),
         ],
       ),

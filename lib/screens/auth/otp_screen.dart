@@ -2,7 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:lottie/lottie.dart'; // Import Lottie
+import 'package:lottie/lottie.dart';
 import 'dart:async';
 
 class OtpScreen extends StatefulWidget {
@@ -16,29 +16,25 @@ class OtpScreen extends StatefulWidget {
 class _OtpScreenState extends State<OtpScreen> with TickerProviderStateMixin {
   final TextEditingController _controller = TextEditingController();
 
-  // Logic & Animation States
-  bool _isLoading = false;          // Controls Background Zoom
-  bool _showLoadingOverlay = false; // Controls Lottie Visibility
-  bool _isAnimatingOut = false;     // Controls Card Slide Down
+  bool _isLoading = false;
+  bool _showLoadingOverlay = false;
+  bool _isAnimatingOut = false;
 
-  // Animation Controllers
   late AnimationController _entranceController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
-  late AnimationController _lottieController; // Lottie Controller
+  late AnimationController _lottieController;
 
   @override
   void initState() {
     super.initState();
     _preCacheAssets();
 
-    // 1. Initialize Lottie Controller
     _lottieController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 3),
     );
 
-    // 2. Entrance Animation setup
     _entranceController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
@@ -74,10 +70,6 @@ class _OtpScreenState extends State<OtpScreen> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  // ------------------------------------
-  // LOGIC
-  // ------------------------------------
-
   Future<void> _verifyOtp() async {
     final sms = _controller.text.trim();
     if (sms.length < 6) {
@@ -85,18 +77,14 @@ class _OtpScreenState extends State<OtpScreen> with TickerProviderStateMixin {
       return;
     }
 
-    // 1. Start Background Zoom AND Slide Card Out
     setState(() {
       _isLoading = true;
       _isAnimatingOut = true;
     });
 
-    // 2. Wait for Slide to finish (600ms)
     await Future.delayed(const Duration(milliseconds: 600));
-
     if (!mounted) return;
 
-    // 3. Show Lottie Overlay & Start Animation
     setState(() => _showLoadingOverlay = true);
     _lottieController.reset();
     final animationFuture = _lottieController.forward();
@@ -110,12 +98,8 @@ class _OtpScreenState extends State<OtpScreen> with TickerProviderStateMixin {
       await FirebaseAuth.instance.signInWithCredential(credential);
 
       if (!mounted) return;
-
-      // 4. Wait for animation to finish before navigating
       await animationFuture;
-
       Navigator.pushReplacementNamed(context, "/home");
-
     } on FirebaseAuthException catch (e) {
       _resetUI();
       _showSnack(e.message ?? "Verification failed", isError: true);
@@ -132,7 +116,7 @@ class _OtpScreenState extends State<OtpScreen> with TickerProviderStateMixin {
     setState(() {
       _isLoading = false;
       _showLoadingOverlay = false;
-      _isAnimatingOut = false; // Reset slide
+      _isAnimatingOut = false;
     });
   }
 
@@ -146,24 +130,18 @@ class _OtpScreenState extends State<OtpScreen> with TickerProviderStateMixin {
     );
   }
 
-  // ------------------------------------
-  // UI BUILD
-  // ------------------------------------
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
-      resizeToAvoidBottomInset: false,
+      resizeToAvoidBottomInset: true,
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // -------------------------------------------
-          // 1. BACKGROUND (Zoom Effect)
-          // -------------------------------------------
+          // Background Layout
           Positioned.fill(
             child: AnimatedScale(
-              scale: _isLoading ? 1.1 : 1.0, // Zoom to 1.1 like login screen
+              scale: _isLoading ? 1.08 : 1.0,
               duration: const Duration(milliseconds: 1500),
               curve: Curves.easeInOut,
               child: Container(
@@ -171,49 +149,85 @@ class _OtpScreenState extends State<OtpScreen> with TickerProviderStateMixin {
                   image: DecorationImage(
                     image: AssetImage("assets/images/turf_bg.png"),
                     fit: BoxFit.cover,
-                    opacity: 0.8,
+                    opacity: 0.15,
+                  ),
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.black.withOpacity(0.85),
+                        const Color(0xFF131313),
+                      ],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
 
-          // -------------------------------------------
-          // 2. GLASS CARD
-          // -------------------------------------------
-          Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: FadeTransition(
-                opacity: _fadeAnimation,
-                child: SlideTransition(
-                  position: _slideAnimation,
-                  child: AnimatedSlide(
-                    offset: _isAnimatingOut ? const Offset(0, 2.0) : Offset.zero,
-                    duration: const Duration(milliseconds: 600),
-                    curve: Curves.easeInOutCubic,
-                    child: _buildGlassPanel(context),
+          // Stadium Glow
+          Positioned(
+            top: -100,
+            left: 0,
+            right: 0,
+            child: Container(
+              height: 300,
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  colors: [
+                    const Color(0xFFCCFF00).withOpacity(0.12),
+                    Colors.transparent,
+                  ],
+                  radius: 0.8,
+                ),
+              ),
+            ),
+          ),
+
+          // Central Card
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: SlideTransition(
+                    position: _slideAnimation,
+                    child: AnimatedSlide(
+                      offset: _isAnimatingOut ? const Offset(0, 2.0) : Offset.zero,
+                      duration: const Duration(milliseconds: 600),
+                      curve: Curves.easeInOutCubic,
+                      child: _buildGlassPanel(context),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
 
-          // -------------------------------------------
-          // 3. BACK BUTTON
-          // -------------------------------------------
+          // Back Button
           Positioned(
             top: MediaQuery.of(context).padding.top + 10,
             left: 16,
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
-              onPressed: () => Navigator.pop(context),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(50),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                child: Container(
+                  color: Colors.white.withOpacity(0.05),
+                  child: IconButton(
+                    icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ),
+              ),
             ),
           ),
 
-          // -------------------------------------------
-          // 4. LOTTIE LOADING OVERLAY
-          // -------------------------------------------
+          // Lottie Loader
           Positioned.fill(
             child: IgnorePointer(
               ignoring: !_showLoadingOverlay,
@@ -222,9 +236,7 @@ class _OtpScreenState extends State<OtpScreen> with TickerProviderStateMixin {
                 opacity: _showLoadingOverlay ? 1.0 : 0.0,
                 curve: Curves.easeInOut,
                 child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.6),
-                  ),
+                  color: Colors.black.withOpacity(0.6),
                   child: BackdropFilter(
                     filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
                     child: Center(
@@ -252,86 +264,105 @@ class _OtpScreenState extends State<OtpScreen> with TickerProviderStateMixin {
   }
 
   Widget _buildGlassPanel(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(30),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          width: double.infinity,
-          constraints: const BoxConstraints(maxWidth: 400),
-          padding: const EdgeInsets.fromLTRB(24, 40, 24, 32),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.08),
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: Colors.white.withOpacity(0.15), width: 1.5),
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(maxWidth: 400),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+      decoration: BoxDecoration(
+        color: const Color(0xFF201F1F).withOpacity(0.6),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withOpacity(0.08), width: 1.0),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.5),
+            blurRadius: 32,
+            offset: const Offset(0, 8),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                "Verification",
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white.withOpacity(0.95),
-                  letterSpacing: 0.5,
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Header icon
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: const Color(0xFF2A2A2A),
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white.withOpacity(0.1)),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFCCFF00).withOpacity(0.1),
+                  blurRadius: 15,
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                "Enter the 6-digit code sent to you",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.white.withOpacity(0.7),
-                ),
-              ),
-              const SizedBox(height: 32),
-
-              // OTP INPUT
-              _buildGlassInput(),
-
-              const SizedBox(height: 24),
-
-              // BOUNCY BUTTON
-              BouncyButton(
-                onTap: _verifyOtp,
-                child: Container(
-                  width: double.infinity,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    gradient: LinearGradient(
-                      colors: [
-                        const Color(0xFF4CAF50).withOpacity(0.9),
-                        const Color(0xFF2E7D32).withOpacity(0.9),
-                      ],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF4CAF50).withOpacity(0.3),
-                        blurRadius: 12,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: const Center(
-                    // Removed local spinner since we have full screen Lottie now
-                    child: Text(
-                      "Verify OTP",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
+            alignment: Alignment.center,
+            child: const Icon(
+              Icons.domain_verification_rounded,
+              color: Color(0xFFCCFF00),
+              size: 32,
+            ),
           ),
-        ),
+          const SizedBox(height: 16),
+
+          const Text(
+            "Verification",
+            style: TextStyle(
+              fontFamily: 'Montserrat',
+              fontSize: 28,
+              fontWeight: FontWeight.w900,
+              color: Colors.white,
+              letterSpacing: -0.5,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            "Enter the 6-digit code sent to you",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 14,
+              color: Color(0xFFC4C9AC),
+            ),
+          ),
+          const SizedBox(height: 32),
+
+          _buildGlassInput(),
+
+          const SizedBox(height: 24),
+
+          // Action Button
+          BouncyButton(
+            onTap: _verifyOtp,
+            child: Container(
+              width: double.infinity,
+              height: 56,
+              decoration: BoxDecoration(
+                color: const Color(0xFFCCFF00),
+                borderRadius: BorderRadius.circular(9999),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFCCFF00).withOpacity(0.2),
+                    blurRadius: 15,
+                  ),
+                ],
+              ),
+              child: const Center(
+                child: Text(
+                  "Verify OTP",
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -339,40 +370,45 @@ class _OtpScreenState extends State<OtpScreen> with TickerProviderStateMixin {
   Widget _buildGlassInput() {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.2),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.15)),
+        color: const Color(0xFF1C1B1B).withOpacity(0.5),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withOpacity(0.06)),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: TextField(
-        controller: _controller,
-        keyboardType: TextInputType.number,
-        textAlign: TextAlign.center,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 22,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 8.0,
-        ),
-        maxLength: 6,
-        inputFormatters: [
-          FilteringTextInputFormatter.digitsOnly,
-        ],
-        decoration: const InputDecoration(
-          hintText: "------",
-          hintStyle: TextStyle(color: Colors.white38, letterSpacing: 8.0),
-          border: InputBorder.none,
-          counterText: "",
-          contentPadding: EdgeInsets.symmetric(vertical: 14),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: TextField(
+            controller: _controller,
+            keyboardType: TextInputType.number,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 22,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 8.0,
+            ),
+            maxLength: 6,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+            ],
+            decoration: InputDecoration(
+              hintText: "------",
+              hintStyle: TextStyle(
+                color: const Color(0xFFC4C9AC).withOpacity(0.3),
+                letterSpacing: 8.0,
+              ),
+              border: InputBorder.none,
+              counterText: "",
+              contentPadding: const EdgeInsets.symmetric(vertical: 16),
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-// -------------------------------------------
-// BOUNCY BUTTON WIDGET (Reused)
-// -------------------------------------------
 class BouncyButton extends StatefulWidget {
   final Widget child;
   final VoidCallback onTap;
@@ -380,14 +416,15 @@ class BouncyButton extends StatefulWidget {
   const BouncyButton({
     super.key,
     required this.child,
-    required this.onTap
+    required this.onTap,
   });
 
   @override
   State<BouncyButton> createState() => _BouncyButtonState();
 }
 
-class _BouncyButtonState extends State<BouncyButton> with SingleTickerProviderStateMixin {
+class _BouncyButtonState extends State<BouncyButton>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
 
@@ -398,7 +435,7 @@ class _BouncyButtonState extends State<BouncyButton> with SingleTickerProviderSt
       vsync: this,
       duration: const Duration(milliseconds: 100),
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.96).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
   }
@@ -409,19 +446,15 @@ class _BouncyButtonState extends State<BouncyButton> with SingleTickerProviderSt
     super.dispose();
   }
 
-  void _onTapDown(TapDownDetails details) => _controller.forward();
-  void _onTapUp(TapUpDetails details) {
-    _controller.reverse();
-    widget.onTap();
-  }
-  void _onTapCancel() => _controller.reverse();
-
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTapDown: _onTapDown,
-      onTapUp: _onTapUp,
-      onTapCancel: _onTapCancel,
+      onTapDown: (_) => _controller.forward(),
+      onTapUp: (_) {
+        _controller.reverse();
+        widget.onTap();
+      },
+      onTapCancel: () => _controller.reverse(),
       child: ScaleTransition(
         scale: _scaleAnimation,
         child: widget.child,

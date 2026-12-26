@@ -1,6 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart'; // Required for InputFormatters
+import 'package:flutter/services.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:async';
@@ -14,12 +14,9 @@ class PhoneLoginScreen extends StatefulWidget {
 
 class _PhoneLoginScreenState extends State<PhoneLoginScreen>
     with TickerProviderStateMixin {
-
-  // Logic Variables
   String _phoneNumber = "";
   bool _isLoading = false;
 
-  // Animation Controllers
   late AnimationController _entranceController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
@@ -29,7 +26,6 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen>
     super.initState();
     _preCacheAssets();
 
-    // Entrance Animation
     _entranceController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
@@ -63,12 +59,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen>
     super.dispose();
   }
 
-  // ------------------------------------
-  // LOGIC & HANDLERS
-  // ------------------------------------
-
   Future<void> _handleGetOTP() async {
-    // Basic validation
     if (_phoneNumber.isEmpty || _phoneNumber.length < 10) {
       _showSnackBar("Please enter a valid 10-digit number", isError: true);
       return;
@@ -79,17 +70,14 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen>
     try {
       await FirebaseAuth.instance.verifyPhoneNumber(
         phoneNumber: _phoneNumber,
-
         verificationCompleted: (PhoneAuthCredential credential) async {
           await FirebaseAuth.instance.signInWithCredential(credential);
           if (mounted) Navigator.pushReplacementNamed(context, "/home");
         },
-
         verificationFailed: (FirebaseAuthException e) {
           if (mounted) setState(() => _isLoading = false);
           _showSnackBar(e.message ?? "Verification failed", isError: true);
         },
-
         codeSent: (String verificationId, int? resendToken) async {
           if (mounted) {
             setState(() => _isLoading = false);
@@ -100,7 +88,6 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen>
             );
           }
         },
-
         codeAutoRetrievalTimeout: (String verificationId) {
           if (mounted) setState(() => _isLoading = false);
         },
@@ -121,21 +108,15 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen>
     );
   }
 
-  // ------------------------------------
-  // UI BUILD
-  // ------------------------------------
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
-      resizeToAvoidBottomInset: false,
+      resizeToAvoidBottomInset: true,
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // -------------------------------------------
-          // 1. BACKGROUND (Zoom Effect)
-          // -------------------------------------------
+          // Background layout
           Positioned.fill(
             child: AnimatedScale(
               scale: _isLoading ? 1.05 : 1.0,
@@ -146,38 +127,76 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen>
                   image: DecorationImage(
                     image: AssetImage("assets/images/turf_bg.png"),
                     fit: BoxFit.cover,
-                    opacity: 0.8,
+                    opacity: 0.15,
+                  ),
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.black.withOpacity(0.85),
+                        const Color(0xFF131313),
+                      ],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
 
-          // -------------------------------------------
-          // 2. GLASS CARD
-          // -------------------------------------------
-          Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: FadeTransition(
-                opacity: _fadeAnimation,
-                child: SlideTransition(
-                  position: _slideAnimation,
-                  child: _buildGlassPanel(context),
+          // Stadium Glow
+          Positioned(
+            top: -100,
+            left: 0,
+            right: 0,
+            child: Container(
+              height: 300,
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  colors: [
+                    const Color(0xFFCCFF00).withOpacity(0.12),
+                    Colors.transparent,
+                  ],
+                  radius: 0.8,
                 ),
               ),
             ),
           ),
 
-          // -------------------------------------------
-          // 3. BACK BUTTON
-          // -------------------------------------------
+          // Central Card
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: SlideTransition(
+                    position: _slideAnimation,
+                    child: _buildGlassPanel(context),
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // Back Button
           Positioned(
             top: MediaQuery.of(context).padding.top + 10,
             left: 16,
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
-              onPressed: () => Navigator.pop(context),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(50),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                child: Container(
+                  color: Colors.white.withOpacity(0.05),
+                  child: IconButton(
+                    icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ),
+              ),
             ),
           ),
         ],
@@ -186,93 +205,114 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen>
   }
 
   Widget _buildGlassPanel(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(30),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          width: double.infinity,
-          constraints: const BoxConstraints(maxWidth: 400),
-          padding: const EdgeInsets.fromLTRB(24, 40, 24, 32),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.08),
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: Colors.white.withOpacity(0.15), width: 1.5),
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(maxWidth: 400),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+      decoration: BoxDecoration(
+        color: const Color(0xFF201F1F).withOpacity(0.6),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withOpacity(0.08), width: 1.0),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.5),
+            blurRadius: 32,
+            offset: const Offset(0, 8),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                "Welcome Back",
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white.withOpacity(0.95),
-                  letterSpacing: 0.5,
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Header icon
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: const Color(0xFF2A2A2A),
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white.withOpacity(0.1)),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFCCFF00).withOpacity(0.1),
+                  blurRadius: 15,
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                "Enter your phone number",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.white.withOpacity(0.7),
-                ),
-              ),
-              const SizedBox(height: 32),
-
-              _buildGlassInput(),
-
-              const SizedBox(height: 24),
-
-              // BOUNCY BUTTON
-              BouncyButton(
-                onTap: _handleGetOTP,
-                child: Container(
-                  width: double.infinity,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    gradient: LinearGradient(
-                      colors: [
-                        const Color(0xFF4CAF50).withOpacity(0.9),
-                        const Color(0xFF2E7D32).withOpacity(0.9),
-                      ],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF4CAF50).withOpacity(0.3),
-                        blurRadius: 12,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: _isLoading
-                        ? const SizedBox(
-                      height: 24,
-                      width: 24,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2.5,
-                      ),
-                    )
-                        : const Text(
-                      "Get OTP",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
+            alignment: Alignment.center,
+            child: const Icon(
+              Icons.phone_iphone_rounded,
+              color: Color(0xFFCCFF00),
+              size: 30,
+            ),
           ),
-        ),
+          const SizedBox(height: 16),
+
+          const Text(
+            "Phone Login",
+            style: TextStyle(
+              fontFamily: 'Montserrat',
+              fontSize: 28,
+              fontWeight: FontWeight.w900,
+              color: Colors.white,
+              letterSpacing: -0.5,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            "Enter your phone number to proceed",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 14,
+              color: Color(0xFFC4C9AC),
+            ),
+          ),
+          const SizedBox(height: 32),
+
+          _buildGlassInput(),
+
+          const SizedBox(height: 24),
+
+          // Action Button
+          BouncyButton(
+            onTap: _handleGetOTP,
+            child: Container(
+              width: double.infinity,
+              height: 56,
+              decoration: BoxDecoration(
+                color: const Color(0xFFCCFF00),
+                borderRadius: BorderRadius.circular(9999),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFCCFF00).withOpacity(0.2),
+                    blurRadius: 15,
+                  ),
+                ],
+              ),
+              child: Center(
+                child: _isLoading
+                    ? const SizedBox(
+                        height: 24,
+                        width: 24,
+                        child: CircularProgressIndicator(
+                          color: Colors.black,
+                          strokeWidth: 2.5,
+                        ),
+                      )
+                    : const Text(
+                        "Get OTP",
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -280,48 +320,45 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen>
   Widget _buildGlassInput() {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.2),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.15)),
+        color: const Color(0xFF1C1B1B).withOpacity(0.5),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withOpacity(0.06)),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: IntlPhoneField(
-        initialCountryCode: 'IN',
-        dropdownIcon: const Icon(Icons.keyboard_arrow_down, color: Colors.white70),
-        dropdownTextStyle: const TextStyle(color: Colors.white, fontSize: 16),
-        style: const TextStyle(
-            color: Colors.white,
-            fontSize: 16,
-            fontWeight: FontWeight.w500
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: IntlPhoneField(
+            initialCountryCode: 'IN',
+            dropdownIcon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFFC4C9AC)),
+            dropdownTextStyle: const TextStyle(color: Colors.white, fontSize: 16),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+            ),
+            cursorColor: const Color(0xFFCCFF00),
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(10),
+            ],
+            disableLengthCheck: true,
+            decoration: InputDecoration(
+              hintText: "Phone Number",
+              hintStyle: TextStyle(color: const Color(0xFFC4C9AC).withOpacity(0.4), fontSize: 15),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(vertical: 16),
+            ),
+            onChanged: (phone) {
+              _phoneNumber = phone.completeNumber;
+            },
+          ),
         ),
-        cursorColor: Colors.white,
-
-        // ---------------------------------------------
-        // LIMIT INPUT TO 10 DIGITS
-        // ---------------------------------------------
-        inputFormatters: [
-          FilteringTextInputFormatter.digitsOnly, // Allow only numbers
-          LengthLimitingTextInputFormatter(10),   // Max 10 characters
-        ],
-
-        disableLengthCheck: true, // Hides the built-in counter text
-        decoration: const InputDecoration(
-          hintText: "Phone Number",
-          hintStyle: TextStyle(color: Colors.white38),
-          border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(vertical: 14),
-        ),
-        onChanged: (phone) {
-          _phoneNumber = phone.completeNumber;
-        },
       ),
     );
   }
 }
 
-// -------------------------------------------
-// BOUNCY BUTTON WIDGET
-// -------------------------------------------
 class BouncyButton extends StatefulWidget {
   final Widget child;
   final VoidCallback onTap;
@@ -329,14 +366,15 @@ class BouncyButton extends StatefulWidget {
   const BouncyButton({
     super.key,
     required this.child,
-    required this.onTap
+    required this.onTap,
   });
 
   @override
   State<BouncyButton> createState() => _BouncyButtonState();
 }
 
-class _BouncyButtonState extends State<BouncyButton> with SingleTickerProviderStateMixin {
+class _BouncyButtonState extends State<BouncyButton>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
 
@@ -347,7 +385,7 @@ class _BouncyButtonState extends State<BouncyButton> with SingleTickerProviderSt
       vsync: this,
       duration: const Duration(milliseconds: 100),
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.96).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
   }
@@ -358,19 +396,15 @@ class _BouncyButtonState extends State<BouncyButton> with SingleTickerProviderSt
     super.dispose();
   }
 
-  void _onTapDown(TapDownDetails details) => _controller.forward();
-  void _onTapUp(TapUpDetails details) {
-    _controller.reverse();
-    widget.onTap();
-  }
-  void _onTapCancel() => _controller.reverse();
-
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTapDown: _onTapDown,
-      onTapUp: _onTapUp,
-      onTapCancel: _onTapCancel,
+      onTapDown: (_) => _controller.forward(),
+      onTapUp: (_) {
+        _controller.reverse();
+        widget.onTap();
+      },
+      onTapCancel: () => _controller.reverse(),
       child: ScaleTransition(
         scale: _scaleAnimation,
         child: widget.child,

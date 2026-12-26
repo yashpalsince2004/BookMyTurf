@@ -39,17 +39,22 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
         await user?.updateDisplayName(nameController.text);
       }
 
-      if (emailController.text.isNotEmpty && emailController.text != user?.email) {
+      if (emailController.text.isNotEmpty &&
+          emailController.text != user?.email) {
         await user?.verifyBeforeUpdateEmail(emailController.text);
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Verification email sent to update email.")),
+          const SnackBar(
+            content: Text("Verification email sent to update email."),
+          ),
         );
       }
 
       if (phoneController.text != user?.phoneNumber) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Phone number change requires OTP verification.")),
+          const SnackBar(
+            content: Text("Phone number change requires OTP verification."),
+          ),
         );
       }
 
@@ -60,11 +65,10 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
       );
 
       Navigator.pop(context);
-
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error: $e")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error: $e")));
     }
 
     setState(() => loading = false);
@@ -96,16 +100,27 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                     filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                     child: Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 18,
+                        horizontal: 16,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.10),
-                        border: Border(bottom: BorderSide(color: Colors.white.withOpacity(0.15))),
+                        border: Border(
+                          bottom: BorderSide(
+                            color: Colors.white.withOpacity(0.15),
+                          ),
+                        ),
                       ),
                       child: Row(
                         children: [
                           GestureDetector(
                             onTap: () => Navigator.pop(context),
-                            child: const Icon(Icons.arrow_back, color: Colors.white, size: 26),
+                            child: const Icon(
+                              Icons.arrow_back,
+                              color: Colors.white,
+                              size: 26,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           const Text(
@@ -137,7 +152,11 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                         _inputBox("Email", emailController),
                         const SizedBox(height: 18),
 
-                        _inputBox("Phone Number", phoneController, readOnly: true),
+                        _inputBox(
+                          "Phone Number",
+                          phoneController,
+                          readOnly: true,
+                        ),
                         const SizedBox(height: 30),
 
                         ElevatedButton(
@@ -154,14 +173,16 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                             ),
                           ),
                           child: loading
-                              ? const CircularProgressIndicator(color: Colors.black)
+                              ? const CircularProgressIndicator(
+                                  color: Colors.black,
+                                )
                               : const Text(
-                            "Save Changes",
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                                  "Save Changes",
+                                  style: TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                         ),
 
                         const SizedBox(height: 40),
@@ -178,7 +199,11 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   }
 
   // INPUT BOX
-  Widget _inputBox(String label, TextEditingController controller, {bool readOnly = false}) {
+  Widget _inputBox(
+    String label,
+    TextEditingController controller, {
+    bool readOnly = false,
+  }) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: BackdropFilter(
